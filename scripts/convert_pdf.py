@@ -4,6 +4,10 @@ import sys
 import tempfile
 import time
 
+# Any OpenAI-compatible vision endpoint (ADR-0001); defaults to the local LiteLLM proxy.
+OCR_BASE_URL = os.environ.get("OCR_BASE_URL", "http://localhost:4000")
+OCR_MODEL = os.environ.get("OCR_MODEL", "gemini-3.1-flash-lite")
+
 
 def clean_latex_artifacts(text: str) -> str:
     """
@@ -77,8 +81,8 @@ def run_local_markitdown(input_path: str, output_path: str):
         print(f"❌ Error during local conversion: {e}")
 
 
-def run_mimo_ocr(input_path: str, output_path: str, api_key: str):
-    print("\n--- Running MiMo Vision OCR ---")
+def run_vision_ocr(input_path: str, output_path: str, api_key: str):
+    print(f"\n--- Running Vision OCR ({OCR_MODEL}) ---")
     start = time.time()
     try:
         import base64
@@ -88,7 +92,7 @@ def run_mimo_ocr(input_path: str, output_path: str, api_key: str):
         from openai.types.chat.chat_completion_content_part_param import ChatCompletionContentPartParam
         from openai.types.chat.chat_completion_user_message_param import ChatCompletionUserMessageParam
 
-        client = OpenAI(api_key=api_key, base_url="https://token-plan-ams.xiaomimimo.com/v1")
+        client = OpenAI(api_key=api_key, base_url=OCR_BASE_URL)
 
         pdf = pdfium.PdfDocument(input_path)
         total_pages = len(pdf)
@@ -130,7 +134,7 @@ def run_mimo_ocr(input_path: str, output_path: str, api_key: str):
 
             messages: list[ChatCompletionUserMessageParam] = [{"role": "user", "content": image_parts}]
             response = client.chat.completions.create(
-                model="mimo-v2.6-flash",
+                model=OCR_MODEL,
                 messages=messages,
             )
             final_markdown.append(response.choices[0].message.content or "")
@@ -142,11 +146,11 @@ def run_mimo_ocr(input_path: str, output_path: str, api_key: str):
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(full_md)
 
-        print(f"\n✅ Success! MiMo OCR completed in {time.time() - start:.2f}s.")
+        print(f"\n✅ Success! Vision OCR completed in {time.time() - start:.2f}s.")
         print(f"Output saved to: {output_path}")
 
     except Exception as e:
-        print(f"❌ Error during MiMo OCR: {e}")
+        print(f"❌ Error during vision OCR: {e}")
         print("Falling back to local MarkItDown conversion...")
         run_local_markitdown(input_path, output_path)
 
@@ -156,9 +160,9 @@ def main():
         print(f"Usage: python {sys.argv[0]} <input.pdf> <output.md>")
         sys.exit(1)
     pdf_path, output_path = sys.argv[1], sys.argv[2]
-    api_key = os.environ.get("XIAOMI_SUB_API_KEY", "")
+    api_key = os.environ.get("OCR_API_KEY") or os.environ.get("LITELLM_API_KEY", "")
     if api_key:
-        run_mimo_ocr(pdf_path, output_path, api_key)
+        run_vision_ocr(pdf_path, output_path, api_key)
     else:
         run_local_markitdown(pdf_path, output_path)
 
