@@ -383,10 +383,9 @@ class PDFToolkit:
                     continue
                 img = doc[n].render(scale=dpi / 72).to_pil().convert("RGB")
                 data = pytesseract.image_to_pdf_or_hocr(img, lang=lang, extension="pdf", config=f"--dpi {dpi}")
-                ocr_page = pypdf.PdfReader(io.BytesIO(data)).pages[0]
+                ocr_page = writer.add_page(pypdf.PdfReader(io.BytesIO(data)).pages[0])
                 # Back to the original page size (tesseract sizes the page from the pixels and dpi).
                 ocr_page.scale_to(float(page.mediabox.width), float(page.mediabox.height))
-                writer.add_page(ocr_page)
                 done += 1
             doc.close()
             writer.write(output)
@@ -1052,8 +1051,7 @@ class PDFToolkit:
                 c.restoreState()
 
             for page in reader.pages:
-                _stamp(page, draw)
-                writer.add_page(page)
+                _stamp(writer.add_page(page), draw)
 
             writer.write(output)
             writer.close()
@@ -1108,8 +1106,7 @@ class PDFToolkit:
                     else:
                         c.drawCentredString(x, y, label)
 
-                _stamp(page, draw)
-                writer.add_page(page)
+                _stamp(writer.add_page(page), draw)
 
             writer.write(output)
             writer.close()
@@ -1332,9 +1329,9 @@ class PDFToolkit:
             sig_overlay = pypdf.PdfReader(packet)
 
             for i, page_obj in enumerate(reader.pages):
+                new_page = writer.add_page(page_obj)
                 if i + 1 == page:
-                    page_obj.merge_page(sig_overlay.pages[0])
-                writer.add_page(page_obj)
+                    new_page.merge_page(sig_overlay.pages[0])
 
             writer.write(output)
             writer.close()

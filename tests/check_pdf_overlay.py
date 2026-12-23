@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pdfplumber
 import pypdf
+from PIL import Image
 from reportlab.pdfgen import canvas
 
 from media_tools.tools.pdf import PDFToolkit
@@ -67,4 +68,11 @@ with tempfile.TemporaryDirectory() as d:
                 page.width,
                 page.height,
             )
+
+    stamp, signed = str(Path(d) / "sig.png"), str(Path(d) / "signed.pdf")
+    Image.new("RGB", (30, 10), "red").save(stamp)
+    res = PDFToolkit.sign(prepared, signed, stamp, page=2)
+    assert res.startswith("PDF signed"), res
+    with pdfplumber.open(signed) as pdf:
+        assert [len(p.images) for p in pdf.pages] == [0, 1, 0]
 print("ok")

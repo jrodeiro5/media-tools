@@ -34,7 +34,9 @@ jobs:
         run: uv sync --group dev --python ${{ matrix.python }}
 
       - name: Audit dependencies
-        run: uv audit
+        # Pillow <= 13.0.0 has no patched release. The ignore stops applying by itself once
+        # one exists: this step then fails until uv.lock takes it.
+        run: uv audit --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
 
       - name: Run pre-commit
         # gitleaks has its own workflow (needs the binary and staged changes)
