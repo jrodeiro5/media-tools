@@ -1,13 +1,13 @@
-<p align="center"><img src="assets/logo.svg" alt="media_tools" width="480"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/jrodeiro5/media-tools/main/assets/logo.svg" alt="media_tools" width="480"></p>
 
 <p align="center">
   An MCP server that lets your AI client work with PDFs, images, audio, video and Office files.<br>
-  104 tools, one command to start.
+  110 tools, one command to start.
 </p>
 
 <p align="center">
   <a href="https://github.com/jrodeiro5/media-tools/actions/workflows/ci.yml"><img src="https://github.com/jrodeiro5/media-tools/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffb02e" alt="MIT license"></a>
+  <a href="https://github.com/jrodeiro5/media-tools/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffb02e" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-12141a" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/MCP-streamable--http-12141a" alt="MCP streamable-http">
 </p>
@@ -19,7 +19,7 @@
   <a href="#development">Development</a>
 </p>
 
-<p align="center"><img src="assets/demo.svg" alt="Terminal demo: merge and compress PDFs, then start the MCP server" width="720"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/jrodeiro5/media-tools/main/assets/demo.svg" alt="Terminal demo: merge and compress PDFs, then start the MCP server" width="720"></p>
 
 ---
 
@@ -30,9 +30,15 @@ Built on [FastMCP](https://github.com/PrefectHQ/fastmcp). Works with any MCP cli
 ## Quick start
 
 ```bash
+uvx --from media-tools-mcp media-tools-server        # http://localhost:8020/mcp
+```
+
+Or from source:
+
+```bash
 git clone https://github.com/jrodeiro5/media-tools && cd media-tools
 uv sync
-uv run media-tools-server        # http://localhost:8020/mcp
+uv run media-tools-server
 ```
 
 Point your client at it. For a client that reads an `mcpServers` block:
@@ -52,8 +58,8 @@ For a client that shares no disk with the server (an agent in a cluster, behind 
 ## Tools
 
 <table>
-<tr><td><b>PDF</b> · 30</td><td>merge, split, compress, rotate, reorder, delete pages, watermark, page numbers, protect, unlock, sign, fill forms, compare, <b>redact</b>, returns reclaim, extract text / images / tables / screenshots / structured data, tables to CSV, convert to Markdown, DOCX or PDF/A, images to PDF, Markdown to branded PDF, HTML to PDF, salvage, repair</td></tr>
-<tr><td><b>Image</b> · 24</td><td>convert, resize, compress, crop, rotate, flip, text overlay, border, merge, watermark, collage, blur, OCR, info, remove background, brand kit, image to video, social pack, grayscale, sharpen, circle crop, split tiles, upscale (FSRCNN), blur faces</td></tr>
+<tr><td><b>PDF</b> · 32</td><td>merge, split, compress, rotate, reorder, delete pages, watermark, page numbers, protect, unlock, sign, fill forms, compare, <b>redact</b>, returns reclaim, extract text / images / tables / screenshots / structured data, tables to CSV, convert to Markdown, DOCX or PDF/A, images to PDF, Markdown to branded PDF, HTML to PDF, salvage, repair</td></tr>
+<tr><td><b>Image</b> · 28</td><td>convert, resize, compress, crop, rotate, flip, text overlay, border, merge, watermark, collage, blur, OCR, info, remove background, brand kit, image to video, social pack, grayscale, sharpen, circle crop, split tiles, upscale (FSRCNN), blur faces</td></tr>
 <tr><td><b>Audio</b> · 13</td><td>convert, trim, fade, speed, merge, normalize, chunk on silence, transcribe, transcribe chunks, to SRT, pad to duration, info, audio to video</td></tr>
 <tr><td><b>Video</b> · 24</td><td>convert, trim, compress, probe, to GIF, GIF to MP4, extract audio, merge, crop, rotate, resize, watermark, reverse, mute, speed, transcribe, subtitle burn, extract frames, thumbnail, contact sheet, social pack, chroma cut, object erase, blur faces</td></tr>
 <tr><td><b>Office</b> · 5</td><td>to Markdown, to PDF (via LibreOffice), inspect and edit .docx/.xlsx/.pptx (via OfficeCLI), URL to Markdown (via Firecrawl, cloud)</td></tr>
@@ -64,9 +70,9 @@ For a client that shares no disk with the server (an agent in a cluster, behind 
 <tr><td><b>Probe</b> · 1</td><td>sniff any file (magic bytes + metadata) and rank the tools that apply</td></tr>
 </table>
 
-`pdf_to_docx` uses LibreOffice by default (text ends up in text boxes). For real layout reconstruction install `uv sync --extra docx`, which adds pdf2docx and its AGPL-3.0 PyMuPDF dependency.
+`pdf_to_docx` uses LibreOffice by default (text ends up in text boxes). For real layout reconstruction install the `docx` extra (`uvx --from "media-tools-mcp[docx]" media-tools-server`, or `uv sync --extra docx` from source), which adds pdf2docx and its AGPL-3.0 PyMuPDF dependency.
 
-`pii_scan` and `pii_redact` need the optional extra (`uv sync --extra pii`, adds Presidio). They match by pattern and checksum, so names and addresses are not detected, and `pii_scan` returns masked previews, never the raw values.
+`pii_scan` and `pii_redact` need the optional extra (`media-tools-mcp[pii]`, or `uv sync --extra pii` from source; adds Presidio). They match by pattern and checksum, so names and addresses are not detected, and `pii_scan` returns masked previews, never the raw values.
 
 `pdf_redact` renders the matched pages to images and paints over the matches, so the text is gone from the file, not just hidden. Those pages lose their selectable text.
 
@@ -124,8 +130,8 @@ uvx pre-commit run --all-files   # ruff, mypy, bandit, semgrep, gitleaks
 
 CI runs the same hooks on Python 3.11 and 3.13, plus CodeQL, gitleaks and zizmor. Found a vulnerability? Use the repository's private vulnerability reporting rather than a public issue.
 
-Roadmap: see [ROADMAP.md](ROADMAP.md) (user-facing) and [BACKLOG.md](BACKLOG.md) (technical gaps).
+Roadmap: see [ROADMAP.md](https://github.com/jrodeiro5/media-tools/blob/main/ROADMAP.md) (user-facing).
 
 ## License
 
-[MIT](LICENSE). The logo wordmark is outlined from [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL OFL 1.1).
+[MIT](https://github.com/jrodeiro5/media-tools/blob/main/LICENSE). The logo wordmark is outlined from [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL OFL 1.1).

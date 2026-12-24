@@ -7,7 +7,7 @@ packages = ["src/media_tools"]
 
 [project]
 name = "media-tools-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "MCP server with 100+ local multimedia tools (PDF, video, image, audio, office docs, PII redaction)"
 readme = "README.md"
 license = "MIT"
@@ -111,3 +111,6 @@ exclude-newer = "7 days"
 # pypdf entry dropped 2026-11-12: it froze the lock at 6.21.2 (7 CVEs fixed in 6.21.3/6.21.4)
 exclude-newer-package = { pyjwt = "2026-10-17T00:00:00Z", mcp = "2026-10-17T00:00:00Z", anyio = "2026-10-17T00:00:00Z", typing-extensions = "2026-10-17T00:00:00Z", pillow = "2026-10-17T00:00:00Z", certifi = "2026-10-21T00:00:00Z" }
 override-dependencies = ["pillow>=13.0.0", "pyjwt>=2.14", "mcp>=1.30,<2"]  # CVE floors
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "README.md", "LICENSE", "CHANGELOG.md"]
