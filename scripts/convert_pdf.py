@@ -160,7 +160,10 @@ def main():
         print(f"Usage: python {sys.argv[0]} <input.pdf> <output.md>")
         sys.exit(1)
     pdf_path, output_path = sys.argv[1], sys.argv[2]
-    api_key = os.environ.get("OCR_API_KEY") or os.environ.get("LITELLM_API_KEY", "")
+    api_key = os.environ.get("OCR_API_KEY", "")
+    if not api_key and "OCR_BASE_URL" not in os.environ:
+        # Never send the LiteLLM key to an overridden endpoint.
+        api_key = os.environ.get("LITELLM_API_KEY", "")
     if api_key:
         run_vision_ocr(pdf_path, output_path, api_key)
     else:
