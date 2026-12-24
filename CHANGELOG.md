@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-24
+
+First release on PyPI, as `media-tools-mcp`.
+
+- New tools (104→110): `pdf_ocr`, `pdf_crop`, `image_strip_metadata`, `image_redact`, `image_fill_background`, `image_product_photo`.
+- `MEDIA_TOOLS_ROOT` confines file paths and disables URL inputs; `MEDIA_TOOLS_FILES_IN_CALL=1` adds `call_with_files` for clients that share no disk with the server; `/healthz` route.
+- `pdf_redact` matches phrases across words, adds `mode=pixelate`, and fails when a pattern is not found.
+- Configurable OpenAI-compatible vision endpoint for OCR; the LiteLLM key is never sent to an overridden endpoint.
+- Background removal names its model (u2net, Apache-2.0), and heavy inference runs one at a time.
+- `pdf_compress`, `pdf_watermark`, page numbers and `image_text` fixes.
+- Source distribution carries only the package, README, license and changelog.
+
 - `filelock` 3.32.6 -> 4.2.4 (CVE-2026-112940; it comes with `tldextract` in the `pii` extra).
 
 - Docker image pinned to `python:3.12-slim-trixie` (what `3.12-slim` already resolved to); the build fails unless `libbrotli1` carries the CVE-2026-111497 fix (`1.1.0-2+deb13u1`).
